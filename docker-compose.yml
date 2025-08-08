@@ -1,0 +1,29 @@
+version: '3.9'
+services:
+  trainer:
+    build: ./trainer
+    volumes:
+       - ./trainer:/app        # ← map host ./trainer vào /app của container
+       - ./model:/app/model
+    container_name: trainer
+  api:
+    build: ./api
+    volumes:
+      - model:/app/model
+    ports:
+      - "8000:8000"
+    depends_on:
+      - trainer
+  dashboard:
+    build: ./dashboard
+    volumes:
+      - model:/app/model
+      - trainer:/app/trainer:ro
+    ports:
+      - "8501:8501"
+    depends_on:
+      - api
+
+volumes:
+  model:
+  trainer:
